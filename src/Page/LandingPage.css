@@ -726,13 +726,32 @@ body.modal-is-open, body.menu-is-open { overflow: hidden; }
 
 .modal-story__content > p { position: relative; z-index: 1; margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.85; }
 
-.modal-story__content > .modal-story__opening { margin-bottom: 24px; color: var(--olive-700); font: italic 22px/1.35 "Cormorant Garamond", serif; }
+.modal-story__content > h3 { position: relative; z-index: 1; margin: 28px 0 12px; color: var(--olive-700); font-size: 12px; font-weight: 600; line-height: 1.5; letter-spacing: .12em; }
+
+.modal-story__content:focus-visible { outline: 2px solid var(--olive-700); outline-offset: -4px; }
 
 .modal-story__ending { position: relative; z-index: 1; margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(191,155,84,.42); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 
 .modal-story__ending span { color: var(--gold); font-size: 8px; font-weight: 600; letter-spacing: .2em; }
 
 .modal-story__ending strong { color: var(--olive-700); font: italic 19px/1.2 "Cormorant Garamond", serif; font-weight: 500; text-align: right; }
+
+@media (width > 800px) {
+  .modal-story {
+    height: min(760px, calc(100svh - 50px));
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .modal-story__visual, .modal-story__visual img { min-height: 0; }
+
+  .modal-story__content {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
 
 .wish-form { position: relative; z-index: 1; display: grid; gap: 14px; }
 

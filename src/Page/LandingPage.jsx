@@ -61,32 +61,12 @@ const vendors = [
     featured: true,
   },
   {
-    category: "Photography",
-    name: "Photography Partner",
-    socials: [],
-    image: "/images/iom26-vendor-01.jpg",
-    initials: "PH",
-  },
-  {
-    category: "Bridal Store",
-    name: "Bridal Style Partner",
-    socials: [],
-    image: "/images/iom26-vendor-02.jpg",
-    initials: "BS",
-  },
-  {
-    category: "Wedding Planning",
-    name: "Wedding Planning Partner",
-    socials: [],
-    image: "/images/iom26-vendor-03.jpg",
-    initials: "WP",
-  },
-  {
-    category: "Palm Wine Experience",
-    name: "Palm Wine Partner",
-    socials: [],
-    image: "/images/iom26-vendor-04.jpg",
-    initials: "PW",
+    category: "Event Planner & Coordinator",
+    name: "Roses and Trims Events",
+    socials: [
+      { label: "@roses_and_trims_events", url: "https://www.instagram.com/roses_and_trims_events/" },
+    ],
+    initials: "EP",
   },
   {
     category: "Makeup Artistry",
@@ -97,32 +77,52 @@ const vendors = [
     initials: "MA",
   },
   {
-    category: "Hair Styling",
-    name: "Hair Styling Partner",
-    socials: [],
-    image: "/images/iom26-vendor-07.jpg",
-    initials: "HS",
+    category: "Bridal Hair",
+    name: "The Celebrity Stylist",
+    socials: [
+      { label: "@thecelebritystylist_", url: "https://www.instagram.com/thecelebritystylist_/" },
+    ],
+    initials: "BH",
   },
   {
-    category: "Catering",
-    name: "Catering Partner",
-    socials: [],
-    image: "/images/iom26-vendor-08.jpg",
-    initials: "CP",
+    category: "Event Decorator",
+    name: "Nengi Yebbi",
+    socials: [
+      { label: "@nengiyebbi", url: "https://www.instagram.com/nengiyebbi/" },
+    ],
+    initials: "ED",
   },
   {
-    category: "Décor & Florals",
-    name: "Décor Partner",
-    socials: [],
-    image: "/images/iom26-vendor-09.jpg",
-    initials: "DF",
+    category: "DJ",
+    name: "DJ Fifty",
+    socials: [
+      { label: "@realvdj50", url: "https://www.instagram.com/realvdj50/" },
+    ],
+    initials: "DJ",
   },
   {
-    category: "Music & Entertainment",
-    name: "Entertainment Partner",
-    socials: [],
-    image: "/images/iom26-vendor-10.jpg",
-    initials: "ME",
+    category: "Cake",
+    name: "Forever Cakes",
+    socials: [
+      { label: "@forevercakes__", url: "https://www.instagram.com/forevercakes__/" },
+    ],
+    initials: "CK",
+  },
+  {
+    category: "Bridal Hand Fan",
+    name: "Biras Fine Jewelry",
+    socials: [
+      { label: "@birasfinejewelry", url: "https://www.instagram.com/birasfinejewelry/" },
+    ],
+    initials: "BF",
+  },
+  {
+    category: "Aso-ebi Hand Fan",
+    name: "Junies Bridals",
+    socials: [
+      { label: "@juniesbridals", url: "https://www.instagram.com/juniesbridals/" },
+    ],
+    initials: "AF",
   },
 ];
 
@@ -911,7 +911,7 @@ function LandingPage() {
       {modal === "story" && (
         <Modal
           label="Our story"
-          title="The story that brought us here"
+          title="The story that brought us here."
           onClose={() => setModal(null)}
           className="wedding-modal__card--story"
         >
@@ -923,12 +923,34 @@ function LandingPage() {
                 <small>A friendship written with grace</small>
               </div>
             </div>
-            <div className="modal-story__content">
+            <div
+              className="modal-story__content"
+              role="region"
+              aria-labelledby="full-story-title"
+              tabIndex={0}
+            >
               <p className="section-eyebrow">Our story</p>
-              <h2>The story that brought us here</h2>
-              <p className="modal-story__opening">Some stories begin quietly, and then become everything.</p>
-              <p>What began with an easy conversation grew into a love rooted in friendship, faith, laughter and the quiet certainty that they had found home in one another.</p>
-              <p>Through every season, they kept choosing each other. Patience became partnership, laughter became a language of its own, and their shared hope for the future became a life they could build together.</p>
+              <h2 id="full-story-title">The story that brought us here.</h2>
+
+              <h3>I. WHERE IT ALL BEGAN</h3>
+              <p>It all started with a simple “Hello” and gradually grew into a friendship.</p>
+              <p>There was nothing attached to it, no strings, no expectations. At the time, we weren’t looking forward to anything beyond friendship. Sometimes we went months without talking, and that was perfectly fine.</p>
+              <p>But as time went by, or rather, as God would have it, what started as a simple friendship gradually developed into a stronger bond.</p>
+              <p>It was like a knot and a bow, just perfectly fitting into each other. Everything happened naturally. There was no struggle or force. We simply got along, and things just flowed. I honestly don’t think there was ever a point where we had to struggle to make things work.</p>
+
+              <h3>II. TAKING IT TO THE NEXT LEVEL</h3>
+              <p>As time went on, we began to realise that it wouldn’t be a bad idea to take things to the next level. And so, friendship gradually became a relationship.</p>
+              <p>Sometimes, it can be difficult for friends to transition into a romantic relationship, but in our case, the friendship actually made things better. It gave us a foundation that helped us communicate more openly and understand each other better.</p>
+              <p>Even when we have our banter and playful exchanges, nobody gets unnecessarily upset because we understand that it’s just two friends having fun with each other. That friendship made the relationship easier and more enjoyable.</p>
+
+              <h3>III. DISTANCE, FAITH, AND MAKING IT HAPPEN</h3>
+              <p>So, that was it. When I was travelling, I told her, “I’ll come back for you.”</p>
+              <p>Of course, there were uncertainties. You know how travelling can be; sometimes, what you hope for isn’t necessarily what you get. There were no guarantees about how things would turn out, but the intention was always there, and so was the assurance.</p>
+              <p>Even in the face of difficulties and uncertainties, we held on to the belief that things would work out. There were moments when we wondered, “Are we sure this is actually going to happen?” But even then, we never really doubted ourselves or what we believed we had together. We simply kept believing that it would happen.</p>
+              <p>As we started this year, one of the things we discussed was our determination to make it happen. We told ourselves, “We are going to make this happen this year.”</p>
+              <p>And so, we made conscious efforts towards achieving that. Even when obstacles came and we experienced a few ups and downs, we remained committed to the goal. We knew that, no matter what happened, we wanted to make it happen this year.</p>
+              <p>And here we are today. It’s happening!</p>
+
               <p>On 12 December 2026, surrounded by God and the people they love, Omonzele and Ikponmwenosa will begin their favourite chapter yet.</p>
               <div className="modal-story__ending">
                 <span>12 · 12 · 2026</span>
