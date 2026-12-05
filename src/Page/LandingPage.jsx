@@ -656,6 +656,14 @@ function LandingPage() {
             <i aria-hidden="true" />
             <strong>12 December 2026</strong>
           </div>
+          <div className="programme__downloads" aria-label="Download the reception programme">
+            <a className="button button--ivory" href="/downloads/wedding-programme.png" download>
+              Save programme image
+            </a>
+            <a className="button button--outline" href="/downloads/wedding-programme.pdf" download>
+              Download programme PDF
+            </a>
+          </div>
         </div>
         <div className="programme__paper">
           <span className="programme__corner programme__corner--one" aria-hidden="true" />
