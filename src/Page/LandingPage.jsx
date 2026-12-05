@@ -23,6 +23,9 @@ const galleryImages = [
   { src: "/images/iom26-prewedding-10.jpg", alt: "The couple celebrating their love" },
   { src: "/images/iom26-prewedding-11.jpg", alt: "A joyful portrait before forever" },
   { src: "/images/iom26-prewedding-12.jpg", alt: "Omonzele and Ikponmwenosa before their wedding" },
+  { src: "/images/iom26-prewedding-13.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa" },
+  { src: "/images/iom26-prewedding-14.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa" },
+  { src: "/images/iom26-prewedding-15.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa" },
 ];
 
 const orderOfDay = [
