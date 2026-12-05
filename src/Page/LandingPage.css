@@ -349,6 +349,8 @@ body.modal-is-open, body.menu-is-open { overflow: hidden; }
 .programme__information span,.programme__information strong { font: 600 9px/1.2 "Montserrat",sans-serif; letter-spacing: .22em; }
 .programme__information i { width: 46px; height: 1px; background: rgba(223,197,129,.55); }
 
+.programme__downloads { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+
 .programme__paper { position: relative; width: min(1180px,100%); margin: 0 auto; padding: clamp(54px,6vw,82px) clamp(38px,6vw,78px) clamp(38px,5vw,65px); border: 1px solid rgba(223,197,129,.72); background-color: var(--ivory); background-image: radial-gradient(rgba(88,105,58,.055) .7px,transparent .8px),linear-gradient(145deg,rgba(238,226,208,.38),transparent 28%,rgba(238,226,208,.24)); background-size: 10px 10px,100% 100%; box-shadow: 0 36px 80px rgba(10,14,7,.34),inset 0 0 0 12px var(--ivory),inset 0 0 0 13px rgba(191,155,84,.34); color: var(--ink); }
 .programme__paper::before,.programme__paper::after { position: absolute; left: 50%; width: 68px; height: 14px; transform: translateX(-50%); background: radial-gradient(circle at center,var(--gold) 0 3px,transparent 4px),linear-gradient(90deg,transparent,var(--gold),transparent) center/100% 1px no-repeat; content: ""; }
 .programme__paper::before { top: 23px; }
