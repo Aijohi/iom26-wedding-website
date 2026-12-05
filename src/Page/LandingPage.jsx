@@ -127,6 +127,30 @@ const vendors = [
     ],
     initials: "AF",
   },
+  {
+    category: "Catering",
+    name: "Mel Beauty Place",
+    socials: [
+      { label: "@melbeautyplace", url: "https://www.instagram.com/melbeautyplace/" },
+    ],
+    initials: "CT",
+  },
+  {
+    category: "Corporate & Civil Outfit Tailor",
+    name: "Aybee Styling",
+    socials: [
+      { label: "@aybeestyling", url: "https://www.instagram.com/aybeestyling/" },
+    ],
+    initials: "TL",
+  },
+  {
+    category: "Native Outfits",
+    name: "Sarafyn Stitches",
+    socials: [
+      { label: "@sarafynstitches", url: "https://www.instagram.com/sarafynstitches/" },
+    ],
+    initials: "NO",
+  },
 ];
 
 const faqItems = [
