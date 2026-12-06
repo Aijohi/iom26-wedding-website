@@ -26,6 +26,10 @@ const galleryImages = [
   { src: "/images/iom26-prewedding-13.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa" },
   { src: "/images/iom26-prewedding-14.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa" },
   { src: "/images/iom26-prewedding-15.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa" },
+  { src: "/images/iom26-prewedding-16.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa, photo 16" },
+  { src: "/images/iom26-prewedding-17.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa, photo 17" },
+  { src: "/images/iom26-prewedding-18.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa, photo 18" },
+  { src: "/images/iom26-prewedding-19.jpg", alt: "Pre-wedding photograph of Omonzele and Ikponmwenosa, photo 19" },
 ];
 
 const orderOfDay = [
