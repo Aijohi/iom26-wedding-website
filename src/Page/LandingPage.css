@@ -682,6 +682,23 @@ body.modal-is-open, body.menu-is-open { overflow: hidden; }
 
 .wedding-modal__close { position: absolute; z-index: 3; top: 18px; right: 18px; width: 43px; height: 43px; border: 1px solid rgba(52,65,36,.2); border-radius: 50%; display: grid; place-items: center; background: rgba(255,250,242,.82); color: var(--olive-700); font-size: 27px; cursor: pointer; }
 
+.wedding-modal--wish {
+  top: var(--modal-top, 0px);
+  bottom: auto;
+  height: var(--modal-height, 100%);
+  box-sizing: border-box;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.wedding-modal.wedding-modal--wish .wedding-modal__card--wish {
+  box-sizing: border-box;
+  min-height: 0;
+  max-height: 100%;
+  overscroll-behavior-y: contain;
+  scroll-padding-block: 12px;
+}
+
 .wedding-modal__card--wish { width: min(830px, 100%); padding: 48px 56px 48px 208px; overflow-x: hidden; background-color: #f7edde; background-image: radial-gradient(circle at 10px 10px, rgba(88,105,58,.035) 1px, transparent 1.3px), linear-gradient(150deg, rgba(255,250,242,.99), rgba(238,226,208,.96)); background-size: 20px 20px, 100% 100%; }
 
 .wedding-modal__card--wish::before { position: absolute; inset: 0 auto 0 0; width: 152px; border: 0; border-right: 1px solid rgba(224,197,126,.65); background-color: var(--olive-950); background-image: radial-gradient(circle at 100% 12px, transparent 0 8px, rgba(255,248,237,.92) 8.5px 10px, transparent 10.5px), linear-gradient(90deg, rgba(31,39,22,.96), rgba(88,105,58,.96) 38%, rgba(91,108,60,.88) 52%, rgba(48,60,33,.98)); background-position: right top, center; background-size: 24px 24px, 100% 100%; background-repeat: repeat-y, no-repeat; box-shadow: inset -18px 0 30px rgba(28,35,20,.3), inset -5px 0 rgba(255,248,237,.8), inset -7px 0 rgba(191,155,84,.72); content: ""; pointer-events: none; }
@@ -1155,6 +1172,10 @@ body.modal-is-open, body.menu-is-open { overflow: hidden; }
   .wedding-modal__card--wish .section-eyebrow { padding-left: 34px; }
 
   .wedding-modal__card--wish .section-eyebrow::before { width: 23px; }
+
+  .wedding-modal--wish { align-items: start; }
+
+  .wish-form input, .wish-form textarea { font-size: 16px; }
 
   .wish-form textarea { min-height: 155px; }
 

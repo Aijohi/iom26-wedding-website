@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import "./LandingPage.css";
 
@@ -203,7 +203,8 @@ const formatWishDate = (value) =>
     year: "numeric",
   }).format(new Date(value));
 
-function Modal({ label, title, children, onClose, className = "" }) {
+function Modal({ label, title, children, onClose, className = "", fitVisualViewport = false }) {
+  const overlayRef = useRef(null);
   const closeButtonRef = useRef(null);
 
   useEffect(() => {
@@ -213,7 +214,7 @@ function Modal({ label, title, children, onClose, className = "" }) {
 
     document.addEventListener("keydown", closeWithEscape);
     document.body.classList.add("modal-is-open");
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     return () => {
       document.removeEventListener("keydown", closeWithEscape);
@@ -221,8 +222,34 @@ function Modal({ label, title, children, onClose, className = "" }) {
     };
   }, [onClose]);
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const overlay = overlayRef.current;
+    if (!fitVisualViewport || !viewport || !overlay) return;
+
+    const updateViewport = () => {
+      overlay.style.setProperty("--modal-top", `${Math.round(viewport.offsetTop)}px`);
+      overlay.style.setProperty("--modal-height", `${Math.floor(viewport.height)}px`);
+    };
+
+    updateViewport();
+    viewport.addEventListener("resize", updateViewport);
+    viewport.addEventListener("scroll", updateViewport);
+    return () => {
+      viewport.removeEventListener("resize", updateViewport);
+      viewport.removeEventListener("scroll", updateViewport);
+      overlay.style.removeProperty("--modal-top");
+      overlay.style.removeProperty("--modal-height");
+    };
+  }, [fitVisualViewport]);
+
   return (
-    <div className="wedding-modal" role="presentation" onMouseDown={onClose}>
+    <div
+      ref={overlayRef}
+      className={fitVisualViewport ? "wedding-modal wedding-modal--wish" : "wedding-modal"}
+      role="presentation"
+      onMouseDown={onClose}
+    >
       <section
         className={`wedding-modal__card ${className}`}
         role="dialog"
@@ -384,6 +411,8 @@ function LandingPage() {
   }, []);
 
   const closeMenu = () => setMenuOpen(false);
+  const closeModal = useCallback(() => setModal(null), []);
+  const closePhoto = useCallback(() => setActivePhoto(null), []);
 
   const openWishModal = () => {
     setWishStatus("idle");
@@ -951,7 +980,7 @@ function LandingPage() {
         <Modal
           label="Our story"
           title="The story that brought us here."
-          onClose={() => setModal(null)}
+          onClose={closeModal}
           className="wedding-modal__card--story"
         >
           <div className="modal-story">
@@ -1004,7 +1033,7 @@ function LandingPage() {
         <Modal
           label="Before forever"
           title="Our pre-wedding gallery"
-          onClose={() => setModal(null)}
+          onClose={closeModal}
           className="wedding-modal__card--gallery"
         >
           <div className="gallery-modal__grid">
@@ -1032,10 +1061,16 @@ function LandingPage() {
       )}
 
       {modal === "wish" && (
-        <Modal label="Wedding wishes" title="Leave a note for the couple" onClose={() => setModal(null)} className="wedding-modal__card--wish">
+        <Modal
+          label="Wedding wishes"
+          title="Leave a note for the couple"
+          onClose={closeModal}
+          className="wedding-modal__card--wish"
+          fitVisualViewport
+        >
           {wishStatus === "success" ? (
             <div className="form-success" aria-live="polite">
-              <span aria-hidden="true">✓</span><h3>Your wish has been posted</h3><p>Thank you for adding your words to their story.</p><button className="button button--burgundy" type="button" onClick={() => setModal(null)}>View the wishes</button>
+              <span aria-hidden="true">✓</span><h3>Your wish has been posted</h3><p>Thank you for adding your words to their story.</p><button className="button button--burgundy" type="button" onClick={closeModal}>View the wishes</button>
             </div>
           ) : (
             <form className="wish-form" onSubmit={submitWish} noValidate>
@@ -1053,7 +1088,7 @@ function LandingPage() {
       )}
 
       {activePhoto && (
-        <Modal label="Our moments" title="A glimpse of our story" onClose={() => setActivePhoto(null)} className="wedding-modal__card--photo">
+        <Modal label="Our moments" title="A glimpse of our story" onClose={closePhoto} className="wedding-modal__card--photo">
           <div className="lightbox">
             <button className="lightbox__arrow lightbox__arrow--previous" type="button" onClick={() => setActivePhoto(galleryImages[(activePhotoIndex - 1 + galleryImages.length) % galleryImages.length])} aria-label="Previous photograph">‹</button>
             <img className="lightbox-image" src={activePhoto.src} alt={activePhoto.alt} />
