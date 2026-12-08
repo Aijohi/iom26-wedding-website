@@ -33,26 +33,24 @@ const galleryImages = [
 ];
 
 const orderOfDay = [
-  { title: "Live Band Starts Playing" },
-  { title: "Arrival of Guests", note: "Please be seated before noon" },
-  { title: "Welcoming of Guests by the MC" },
-  { title: "Opening Prayers" },
-  { title: "Recognition of High Table Guests" },
-  { title: "Cultural Dance Performance" },
+  { title: "Hall Reveal" },
+  { title: "Guest Arrival" },
+  { title: "Order of Photographs" },
   { title: "Groom’s Family Entrance" },
   { title: "Bride’s Family Entrance" },
-  { title: "Groom’s Entrance with Groomsmen" },
-  { title: "Welcome Speech & Opening Remarks", note: "By the Chairman" },
-  { title: "Bride’s Entrance with Bridesmaids & Aso-Ebi" },
-  { title: "Cultural Dance Performance" },
-  { title: "Serving of the Main Course" },
-  { title: "Bride and Groom’s Second Entrance" },
-  { title: "Toast & Cutting of the Cake" },
-  { title: "Couple’s Dance", note: "The couple’s moment" },
-  { title: "Pictures with Guests" },
-  { title: "Presentation of Gifts" },
+  { title: "Opening Prayer", note: "Breaking of Kola Nut" },
+  { title: "Couple’s Entrance" },
+  { title: "Recognition of Guests / Members of the High Table" },
+  { title: "Chairman’s Opening Remarks" },
+  { title: "Couple’s First Dance" },
+  { title: "MC Engages Guests" },
+  { title: "Groom’s Entrance" },
+  { title: "Bride’s Entrance" },
+  { title: "Cutting of the Cake" },
+  { title: "Toast" },
+  { title: "More Games" },
+  { title: "Dance Dance" },
   { title: "Vote of Thanks" },
-  { title: "Closing" },
   { title: "After Party", note: "Stay as long as you like" },
 ];
 
@@ -74,6 +72,15 @@ const vendors = [
       { label: "@roses_and_trims_events", url: "https://www.instagram.com/roses_and_trims_events/" },
     ],
     initials: "EP",
+  },
+  {
+    category: "Photography",
+    name: "Idon Studios",
+    socials: [
+      { label: "@idonstudios", url: "https://www.instagram.com/idonstudios/" },
+    ],
+    phone: { label: "0706 902 0529", url: "tel:+2347069020529" },
+    initials: "PH",
   },
   {
     category: "Makeup Artistry",
@@ -910,6 +917,7 @@ function LandingPage() {
             <a href="tel:+2348028509311">Omorede · 0802 850 9311</a>
             <a href="tel:+2347039784348">Aijohi · 0703 978 4348</a>
             <a href="tel:+2347032462632">Isoken · 0703 246 2632</a>
+            <a href="tel:+2348026855713">Oke · 0802 685 5713</a>
           </div>
         </div>
       </section>
@@ -956,13 +964,22 @@ function LandingPage() {
               </div>
               <p>{vendor.category}</p>
               <h3>{vendor.name}</h3>
-              {vendor.socials?.length > 0 && (
+              {(vendor.socials?.length > 0 || vendor.phone) && (
                 <div className="vendor-card__socials">
-                  {vendor.socials.map((social) => (
+                  {vendor.socials?.map((social) => (
                     <a className="vendor-card__handle" href={social.url} target="_blank" rel="noreferrer" key={social.label}>
                       {social.label} <span aria-hidden="true">↗</span>
                     </a>
                   ))}
+                  {vendor.phone && (
+                    <a
+                      className="vendor-card__handle"
+                      href={vendor.phone.url}
+                      aria-label={`Call ${vendor.name} at ${vendor.phone.label}`}
+                    >
+                      {vendor.phone.label}
+                    </a>
+                  )}
                 </div>
               )}
             </article>
