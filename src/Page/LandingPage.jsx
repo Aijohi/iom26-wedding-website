@@ -9,6 +9,23 @@ const CALENDAR_URL = "https://calendar.google.com/calendar/render?action=TEMPLAT
 const MAX_WISH_WORDS = 80;
 const MIN_WISH_WORDS = 5;
 const GALLERY_PAGE_SIZE = 6;
+const WISHES_PAGE_SIZE = 6;
+const WISH_REACTION_KEY = "iom26-wish-reaction-id";
+
+function getWishReactionId() {
+  try {
+    const saved = window.localStorage.getItem(WISH_REACTION_KEY);
+    if (saved && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(saved)) {
+      return saved;
+    }
+
+    const id = window.crypto.randomUUID();
+    window.localStorage.setItem(WISH_REACTION_KEY, id);
+    return id;
+  } catch {
+    return null;
+  }
+}
 
 const galleryImages = [
   { src: "/images/iom26-prewedding-01.jpg", alt: "Omonzele and Ikponmwenosa together" },
@@ -162,6 +179,14 @@ const vendors = [
     ],
     initials: "NO",
   },
+  {
+    category: "Groom’s Outfit",
+    name: "Eddy Fash",
+    socials: [
+      { label: "@eddy_fash", url: "https://www.instagram.com/eddy_fash/" },
+    ],
+    initials: "GO",
+  },
 ];
 
 const faqItems = [
@@ -292,12 +317,28 @@ function LandingPage() {
   const [galleryPage, setGalleryPage] = useState(1);
   const [wishes, setWishes] = useState([]);
   const [wishesLoading, setWishesLoading] = useState(true);
+  const [wishesPage, setWishesPage] = useState(1);
+  const [wishesTotal, setWishesTotal] = useState(0);
+  const [wishesRefresh, setWishesRefresh] = useState(0);
+  const [wishesLoadError, setWishesLoadError] = useState("");
+  const [reactionError, setReactionError] = useState("");
+  const [pendingLikes, setPendingLikes] = useState({});
+  const likesInFlight = useRef(new Set());
+  const wishesHeadingRef = useRef(null);
+  const [reactionId] = useState(getWishReactionId);
   const [wishName, setWishName] = useState("");
   const [wishMessage, setWishMessage] = useState("");
   const [wishStatus, setWishStatus] = useState("idle");
   const [wishError, setWishError] = useState("");
 
   const wishWordCount = useMemo(() => countWords(wishMessage), [wishMessage]);
+  const wishesPageCount = Math.max(1, Math.ceil(
+    (supabase ? wishesTotal : wishes.length) / WISHES_PAGE_SIZE,
+  ));
+  const visibleWishes = supabase ? wishes : wishes.slice(
+    (wishesPage - 1) * WISHES_PAGE_SIZE,
+    wishesPage * WISHES_PAGE_SIZE,
+  );
   const galleryPageCount = Math.ceil(galleryImages.length / GALLERY_PAGE_SIZE);
   const visibleGalleryImages = galleryImages.slice(
     (galleryPage - 1) * GALLERY_PAGE_SIZE,
@@ -362,7 +403,7 @@ function LandingPage() {
 
     elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, [wishesLoading, wishes.length]);
+  }, [wishesLoading, visibleWishes.length, wishesPage]);
 
   useEffect(() => {
     document.body.classList.toggle("menu-is-open", menuOpen);
@@ -386,36 +427,127 @@ function LandingPage() {
   }, [activePhoto, activePhotoIndex]);
 
   useEffect(() => {
-    let active = true;
+    if (!supabase) {
+      setWishesLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
 
     const loadWishes = async () => {
-      if (!supabase) {
-        if (active) setWishesLoading(false);
+      setWishesLoading(true);
+      setWishesLoadError("");
+      setReactionError("");
+
+      const start = (wishesPage - 1) * WISHES_PAGE_SIZE;
+      const { data, count, error, status } = await supabase
+        .from("wedding_wishes")
+        .select("id, name, message, created_at", { count: "exact" })
+        .eq("is_visible", true)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(start, start + WISHES_PAGE_SIZE - 1)
+        .abortSignal(signal);
+
+      if (signal.aborted) return;
+
+      if (status === 416 && wishesPage > 1) {
+        setWishesPage(1);
         return;
       }
 
-      const { data, error } = await supabase
-        .from("wedding_wishes")
-        .select("id, name, message, created_at")
-        .eq("is_visible", true)
-        .order("created_at", { ascending: false })
-        .limit(12);
-
-      if (!active) return;
-
       if (error) {
-        setWishError("We could not load the wedding wishes right now.");
-      } else {
-        setWishes(data ?? []);
+        setWishesLoadError("We could not load the wedding wishes right now.");
+        setWishesLoading(false);
+        return;
+      }
+
+      const page = data ?? [];
+      const total = count ?? 0;
+      setWishesTotal(total);
+      const lastPage = Math.max(1, Math.ceil(total / WISHES_PAGE_SIZE));
+      if (wishesPage > lastPage) {
+        setWishesPage(lastPage);
+        return;
+      }
+
+      if (!page.length) {
+        setWishes([]);
+        setWishesLoading(false);
+        return;
+      }
+
+      const { data: reactions, error: reactionsError } = await supabase
+        .rpc("get_wedding_wish_likes", {
+          p_wish_ids: page.map((wish) => wish.id),
+          p_browser_id: reactionId,
+        })
+        .abortSignal(signal);
+
+      if (signal.aborted) return;
+
+      const reactionsById = new Map((reactions ?? []).map((reaction) => [
+        reaction.wish_id,
+        reaction,
+      ]));
+      setWishes(page.map((wish) => ({
+        ...wish,
+        reaction: reactionsById.get(wish.id),
+      })));
+      if (reactionsError) {
+        setReactionError("Likes are unavailable right now.");
+      } else if (!reactionId) {
+        setReactionError("Allow site storage in your browser to like a wish.");
       }
       setWishesLoading(false);
     };
 
     loadWishes();
-    return () => {
-      active = false;
-    };
-  }, []);
+    return () => controller.abort();
+  }, [reactionId, wishesPage, wishesRefresh]);
+
+  const goToWishesPage = (page) => {
+    if (likesInFlight.current.size) return;
+    if (supabase) setWishesLoading(true);
+    setWishesPage(page);
+    wishesHeadingRef.current?.focus({ preventScroll: true });
+    wishesHeadingRef.current?.scrollIntoView({ block: "start" });
+  };
+
+  const toggleWishLike = async (wish) => {
+    if (!supabase || !wish.reaction || !reactionId || likesInFlight.current.has(wish.id)) return;
+
+    likesInFlight.current.add(wish.id);
+    setPendingLikes((current) => ({ ...current, [wish.id]: true }));
+    setReactionError("");
+
+    try {
+      const { data, error } = await supabase.rpc("set_wedding_wish_like", {
+        p_wish_id: wish.id,
+        p_browser_id: reactionId,
+        p_liked: !wish.reaction.liked,
+      }).single();
+
+      if (error || !data) {
+        setReactionError("Your like could not be saved. Please try again.");
+        return;
+      }
+
+      setWishes((current) => current.map((item) => (
+        item.id === wish.id ? { ...item, reaction: data } : item
+      )));
+    } catch {
+      setReactionError("Your like could not be saved. Please try again.");
+    } finally {
+      likesInFlight.current.delete(wish.id);
+      setPendingLikes((current) => {
+        const next = { ...current };
+        delete next[wish.id];
+        return next;
+      });
+    }
+  };
 
   const closeMenu = () => setMenuOpen(false);
   const closeModal = useCallback(() => setModal(null), []);
@@ -461,15 +593,14 @@ function LandingPage() {
         created_at: new Date().toISOString(),
       };
       setWishes((current) => [localWish, ...current]);
+      setWishesPage(1);
       setWishStatus("success");
       return;
     }
 
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from("wedding_wishes")
-      .insert({ name: cleanName, message: cleanMessage })
-      .select("id, name, message, created_at")
-      .single();
+      .insert({ name: cleanName, message: cleanMessage });
 
     if (error) {
       setWishStatus("idle");
@@ -477,7 +608,9 @@ function LandingPage() {
       return;
     }
 
-    setWishes((current) => [data, ...current]);
+    setWishesLoading(true);
+    setWishesPage(1);
+    setWishesRefresh((current) => current + 1);
     setWishStatus("success");
   };
 
@@ -828,7 +961,7 @@ function LandingPage() {
         <div className="wishes__heading" data-reveal>
           <div>
             <p className="section-eyebrow">From your heart to ours</p>
-            <h2>Wedding wishes</h2>
+            <h2 ref={wishesHeadingRef} tabIndex={-1}>Wedding wishes</h2>
             <p>Leave a prayer, memory or loving note for the couple as they begin forever.</p>
           </div>
           <button className="button button--burgundy" type="button" onClick={openWishModal}>
@@ -839,7 +972,17 @@ function LandingPage() {
         <div className="wishes__content" aria-live="polite">
           {wishesLoading ? (
             <div className="wishes__state"><span className="wishes__loader" /><p>Opening the book of wishes…</p></div>
-          ) : wishes.length === 0 ? (
+          ) : wishesLoadError ? (
+            <div className="wishes__state">
+              <p role="alert">{wishesLoadError}</p>
+              <button className="text-button" type="button" onClick={() => {
+                setWishesLoading(true);
+                setWishesRefresh((current) => current + 1);
+              }}>
+                Try again
+              </button>
+            </div>
+          ) : visibleWishes.length === 0 ? (
             <div className="wishes__state wishes__state--empty" data-reveal>
               <span className="wishes__heart" aria-hidden="true">♡</span>
               <h3>Their book of wishes is waiting for its first message</h3>
@@ -847,15 +990,63 @@ function LandingPage() {
               <button className="text-button" type="button" onClick={openWishModal}>Write the first wish <span>→</span></button>
             </div>
           ) : (
-            <div className="wishes__grid">
-              {wishes.map((wish) => (
-                <article className="wish-card" key={wish.id} data-reveal>
-                  <span className="wish-card__quote" aria-hidden="true">“</span>
-                  <p>{wish.message}</p>
-                  <footer><strong>{wish.name}</strong><time dateTime={wish.created_at}>{formatWishDate(wish.created_at)}</time></footer>
-                </article>
-              ))}
-            </div>
+            <>
+              <div className="wishes__grid">
+                {visibleWishes.map((wish) => (
+                  <article className="wish-card" key={wish.id} data-reveal>
+                    <span className="wish-card__quote" aria-hidden="true">“</span>
+                    <p>{wish.message}</p>
+                    <footer>
+                      <div className="wish-card__author">
+                        <strong>{wish.name}</strong>
+                        <time dateTime={wish.created_at}>{formatWishDate(wish.created_at)}</time>
+                      </div>
+                      {wish.reaction && (
+                        <button
+                          className="wish-card__like"
+                          type="button"
+                          aria-label={`Like wish from ${wish.name} (${wish.reaction.like_count})`}
+                          aria-pressed={wish.reaction.liked}
+                          disabled={!reactionId || pendingLikes[wish.id]}
+                          onClick={() => toggleWishLike(wish)}
+                        >
+                          <span className="wish-card__like-icon" aria-hidden="true">
+                            {wish.reaction.liked ? "♥" : "♡"}
+                          </span>
+                          {wish.reaction.like_count > 0 && (
+                            <span className="wish-card__like-count" aria-hidden="true">
+                              {wish.reaction.like_count}
+                            </span>
+                          )}
+                        </button>
+                      )}
+                    </footer>
+                  </article>
+                ))}
+              </div>
+              {reactionError && <p className="wishes__notice" role="status">{reactionError}</p>}
+              {wishesPageCount > 1 && (
+                <nav className="wishes__pagination" aria-label="Wedding wishes pages">
+                  <button
+                    className="button button--outline-dark"
+                    type="button"
+                    disabled={wishesPage === 1 || Object.keys(pendingLikes).length > 0}
+                    onClick={() => goToWishesPage(wishesPage - 1)}
+                  >
+                    Previous
+                  </button>
+                  <span>Page {wishesPage} of {wishesPageCount}</span>
+                  <button
+                    className="button button--outline-dark"
+                    type="button"
+                    disabled={wishesPage === wishesPageCount || Object.keys(pendingLikes).length > 0}
+                    onClick={() => goToWishesPage(wishesPage + 1)}
+                  >
+                    Next
+                  </button>
+                </nav>
+              )}
+            </>
           )}
         </div>
       </section>
